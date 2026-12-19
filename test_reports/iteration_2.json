@@ -1,0 +1,41 @@
+{
+  "summary": "Full re-test of the Çankaya version. Backend: 30/30 pytest checks pass (26 read-only, plus 4 that change data: template upload in append mode with blank emsal/gabari accepted; outside-Çankaya row (41.0, 29.0) rejected with a Turkish error; retrain plus 409 on a double start; reset-original then retrain). All 8 downloads return 200. regression_dataset has ilan_no, latitude, longitude, x, y, unit_tl_m2 and the 17 features (336 rows). value_points and valuation files have no ilan_no or url. /api/dataset/reset-sample returns 404. Frontend, all 6 pages: header title, 'Çankaya, Ankara', Rukhsar Sohaily – 2310205503 and the advisor all show; no Theint, no sample-data-banner, no 'ÖRNEK VERİ'; the footer disclaimer line shows on every page; title is 'Çankaya Arsa Değerleme | BSM419 CBS'. Map: grid overlay, mahalle polygons with tooltips, 336/336 points. Clicks at Kızılay and Çayyolu give the estimate card; a click outside gives the toast 'Konum çalışma alanının (Çankaya ilçesi) dışında.'; the Belirtilmemiş filter gives 154/336. BUT clicking a listing point never opens listing-details (0 of 6 tried): the mahalle polygons swallow the click. Price check: the default gives 'Ucuz' (-59,2%) with 5 comparables. The select has all 336 listings, and a listing with no emsal/gabari fills 0.6 / 9.5 and returns 'Pahalı'. Search: the search-truncated hint shows (201 and 295 results, 200 cards). Scenario: a station is added, results and the top-10 table show, clear works. Model page: 3 metric rows, cleaning-summary, SHAP chart, Moran I = 0,871 / 0,515 (3 decimals, comma), LISA map. Data page through the UI: summary 350/350/336, missing-summary, outside upload rejected, template append accepted (total 352), retrain → header pill v3→v4 without reload, success toast only on completion, before/after table updated; reset-original (confirm) → retrain v5. Final state: 350 original rows, model v5 LightGBM, data_source=saha, n_samples=336.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/upload", "issue": "The warning 'Ödev en az 300 ilan gerektiriyor; şu an 2 ilan yüklendi.' fires in append mode even when the total is 352. It should check the resulting total, or only fire in replace mode."},
+      {"endpoint": "POST /api/retrain", "issue": "The response status still says stage='Tamamlandı' (from the previous run) because run_training has not started yet. The UI shows 'Durum: Tamamlandı' for about 1.5 s while training is running. Set the stage (e.g. 'Kuyrukta') before returning."},
+      {"endpoint": "POST /api/upload", "issue": "mode is not validated: unknown strings act like 'append'. Use Literal['replace','append','append_uploaded']."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MapPage listing CircleMarkers / BaseMap ContextLayers", "issue": "Clicking a listing point never shows listing-details. The map-click estimate (no listing) or the mahalle tooltip appears instead (tested on 6 different neighbourhood centroids, 0 of 6 worked). RCA: the map uses preferCanvas, and the Leaflet canvas renderer hit-tests polygons by their interior even with fill:false (ray casting). The mahalle GeoJSON is added after the listing markers (it arrives async from /api/context), so it is drawn on top and becomes the clicked layer. Then the event bubbles to the map click → /predict without a listing. Fix: in ContextLayers onEachFeature add l.on('add', () => l.bringToBack()) (or eventHandlers={{add: e => e.target.bringToBack()}} on the GeoJSON), or set interactive:false on the boundary and the mahalle polygons and show the mahalle name another way.", "selector": "[data-testid='listing-details']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Arama result cards", "issues": ["Price is fmt(fiyat_tl/1e6)+'M TL' rounded to an integer, so a 240.000 TL listing shows '0M TL' and 2,6M shows '3M TL'. Use 1–2 decimals or fmtTL. 'Fark' shows as '9.869K', which is also odd in Turkish UI (use 'bin TL')."]},
+      {"screen": "Senaryo", "issues": ["Emsal value is shown as '0,6', but '0,60' was requested (fmt2 should use minimumFractionDigits 2).", "The delta map after one station shows wedge/fan-shaped yellow areas >15 km from the station, and the top listings change by +470% (Karataş). This is the known tree-model extrapolation behaviour, not a bug, but it may look odd in the report."]},
+      {"screen": "Veri ve Model – Model sürümleri table", "issues": ["The 'İlan' and 'Veri' columns run together ('338Yüklenen', '336Saha (Çankaya)'). Add padding-left to the Veri column.", "v4 (350 field rows plus 2 uploaded rows) is labelled 'Yüklenen'. Consider 'Karma' or a count."]},
+      {"screen": "Veri ve Model – before/after", "issues": ["The R² difference shows '0' while the values show 0,41 → 0,42 (rounding). Show 3 decimals for the R² difference."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_cankaya_api.py", "/app/backend/tests/test_cankaya_dataset_flow.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Fix listing click on the Değer Haritası. The mahalle/boundary polygons on the shared canvas intercept clicks; bringToBack() the context polygons after they are added, or make them non-interactive.",
+    "Minor: the upload <300 warning should use the total in append mode; set the retrain stage before returning the POST response; validate the upload mode.",
+    "Minor UI: search card price formatting ('0M TL'); show scenario emsal as 0,60; spacing in the versions table; R² difference precision."
+  ],
+  "critical_code_review_comments": [
+    "BaseMap.jsx: every vector layer shares one canvas renderer (preferCanvas), so the draw order decides click priority. Async-loaded context layers will always end up on top of the page's interactive markers.",
+    "server.py /api/dataset preview now drops ilan_no/url/baslik (privacy item from iteration 1 fixed).",
+    "DataPage reset(): still no try/catch around api.post('/dataset/reset-original').",
+    "document.title and the app's index.html contain no 'emergent'. The only 'emergent' strings in the live DOM are the preview platform's injected <script data-emergent-overlay> error overlay, which is not part of the app."
+  ],
+  "updated_files": ["/app/backend/tests/test_cankaya_api.py", "/app/backend/tests/test_cankaya_dataset_flow.py"],
+  "success_rate": {"backend": "100% (30/30)", "frontend": "~93% (everything works except listing-point click → listing-details)"},
+  "seed_data_creation": "Uploaded the 2-row template twice in append mode (once via pytest, once via the UI); both times followed by retrain, reset-original and retrain. Model versions v2–v5 were created. Final state: 350 original field rows, active model v5 (LightGBM, data_source=saha, n_samples=336). Temporary CSVs in /app/tests were deleted.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the read-only tests in parallel: cd /app/backend && REACT_APP_BACKEND_URL=... pytest tests/test_cankaya_api.py (assumes 350 rows and 336 trained). Run the data-changing flow serially: pytest -n 0 tests/test_cankaya_dataset_flow.py (leaves the original 350 rows retrained). To click map points, project lat/lon with Web Mercator from meta.center at zoom 11 relative to the .leaflet-container centre. Re-check that a listing click now shows listing-details with the baslik text."
+}
