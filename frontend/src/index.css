@@ -1,0 +1,101 @@
+@import url("https://fonts.googleapis.com/css2?family=Chivo:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap");
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 215 28% 9%;
+        --foreground: 210 20% 98%;
+        --card: 217 24% 12%;
+        --card-foreground: 210 20% 98%;
+        --popover: 217 24% 13%;
+        --popover-foreground: 210 20% 98%;
+        --primary: 199 89% 48%;
+        --primary-foreground: 215 28% 9%;
+        --secondary: 217 19% 18%;
+        --secondary-foreground: 210 20% 95%;
+        --muted: 217 19% 16%;
+        --muted-foreground: 215 14% 65%;
+        --accent: 217 19% 20%;
+        --accent-foreground: 210 20% 98%;
+        --destructive: 0 72% 51%;
+        --destructive-foreground: 210 20% 98%;
+        --border: 217 19% 22%;
+        --input: 217 19% 22%;
+        --ring: 199 89% 48%;
+        --radius: 0.375rem;
+        --chart-1: 199 89% 48%;
+        --chart-2: 38 92% 50%;
+        --chart-3: 160 84% 39%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+        font-family: "IBM Plex Sans", -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .font-display {
+        font-family: "Chivo", sans-serif;
+    }
+    .font-mono, code {
+        font-family: "JetBrains Mono", Menlo, monospace;
+    }
+    ::selection {
+        background: hsl(199 89% 48% / 0.35);
+    }
+}
+
+.label-caps {
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground;
+}
+
+.panel {
+    @apply rounded-md border border-border bg-card;
+}
+
+.leaflet-container {
+    background: #0b1220;
+    font-family: "IBM Plex Sans", sans-serif;
+    cursor: crosshair;
+}
+.leaflet-image-layer.pixelated {
+    image-rendering: pixelated;
+}
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+    background: hsl(217 24% 13%);
+    color: hsl(210 20% 98%);
+    border: 1px solid hsl(217 19% 26%);
+}
+.leaflet-control-zoom a {
+    background: hsl(217 24% 13%) !important;
+    color: #e2e8f0 !important;
+    border-color: hsl(217 19% 26%) !important;
+}
+.leaflet-control-attribution {
+    background: rgba(11, 18, 32, 0.75) !important;
+    color: #94a3b8 !important;
+}
+.leaflet-control-attribution a {
+    color: #7dd3fc !important;
+}
+
+.fade-up {
+    animation: fadeUp 0.35s ease-out both;
+}
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: hsl(217 19% 26%); border-radius: 3px; }
+
+.osm-dark { filter: invert(1) hue-rotate(180deg) brightness(0.75) contrast(0.9) saturate(0.4); }
