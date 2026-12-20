@@ -7,7 +7,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
 
-Canlı uygulama: `https://https://rdggty.work.gd/`
+Canlı uygulama: `https://rdggty.work.gd/`
 
 > Sonuçlar yalnızca yol göstericidir; resmi bir uzman değerlemesi yerine geçmez.
 
