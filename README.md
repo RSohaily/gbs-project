@@ -5,7 +5,7 @@
 **Hazırlayan:** Rukhsar Sohaily – 2310205503  
 **Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25448967.svg)](https://doi.org/10.5281/zenodo.25448967) 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25449572.svg)](https://doi.org/10.5281/zenodo.25449572)  
 
 Canlı uygulama: `https://rdggty.work.gd/`
 
